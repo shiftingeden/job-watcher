@@ -27,7 +27,7 @@ Usage
   python3 job_watcher.py --quiet   # don't auto-open the browser
   python3 job_watcher.py --reset   # clear the seen-jobs state file
 
-Schedule on macOS — see com.fredy.jobwatcher.plist in this folder.
+Schedule on macOS — see com.local.jobwatcher.plist in this folder.
 """
 
 import json
