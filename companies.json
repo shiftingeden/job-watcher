@@ -1,0 +1,29 @@
+{
+  "_comment": "Watch list grouped by applicant-tracking system (ATS). To add a company: find which ATS they use, then add their slug to the right array. Slug examples: jobs.lever.co/PLUSGRADE -> 'plusgrade'; boards.greenhouse.io/SHOPIFY -> 'shopify'; jobs.ashbyhq.com/SUPABASE -> 'supabase'. If a company isn't on these ATSes, set include_remoteok to true to catch remote roles that way.",
+
+  "lever": [
+    "plusgrade",
+    "mistplay",
+    "contentsquare",
+    "jobgether",
+    "moonpay",
+    "trueml"
+  ],
+
+  "greenhouse": [
+    "dropbox",
+    "mozilla",
+    "1password",
+    "vanta",
+    "thinkific",
+    "openly",
+    "shopify",
+    "coveo"
+  ],
+
+  "ashby": [
+    "spellbook"
+  ],
+
+  "include_remoteok": true
+}

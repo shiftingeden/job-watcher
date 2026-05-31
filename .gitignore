@@ -1,0 +1,10 @@
+# Runtime artifacts — don't commit these
+seen.json
+job_watcher.log
+reports/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local overrides (if you fork companies.json for a personal watch list)
+companies.local.json
