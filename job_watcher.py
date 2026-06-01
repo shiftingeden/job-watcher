@@ -78,20 +78,47 @@ CATEGORIES = {
 }
 
 # ----------------------------------------------------------- location filter --
-# Keep roles where the location text matches a Canadian city, "Canada",
-# "remote", or "anywhere". Drop roles that explicitly require being in another
-# country (USA only, EU only, etc.). Unknown locations are kept (filtered later
-# by the human reading the report).
+# Three-tier evaluation:
+#   1. LOC_KEEP        — explicit Canada / North America signal → always keep
+#   2. LOC_DROP        — explicit non-Canada signal             → always drop
+#   3. LOC_GENERIC     — generic "remote / anywhere / worldwide" → keep
+# Empty location is kept (let the human decide). The Canada check is FIRST so
+# "Remote Canada; Remote US" stays in (it offers a Canadian option).
+
 LOC_KEEP = re.compile(
     r"\b(canada|montr[eé]al|qu[eé]bec|toronto|ottawa|vancouver|calgary|"
     r"edmonton|halifax|winnipeg|waterloo|"
-    r"remote|anywhere|worldwide|north\s*america|americas)\b",
+    r"north\s*america|americas)\b",
     re.IGNORECASE,
 )
+
+LOC_GENERIC = re.compile(
+    r"\b(remote|anywhere|worldwide|global)\b",
+    re.IGNORECASE,
+)
+
+# Non-Canada country / region tokens used by the DROP rules below
+_NON_CA = (
+    r"(?:usa|us|united\s*states|mexico|india|brazil|argentina|colombia|"
+    r"portugal|spain|germany|france|netherlands|romania|ireland|poland|"
+    r"philippines|uk|united\s*kingdom|england|scotland|"
+    r"europe|emea|apac|latam|japan|china|singapore|"
+    r"australia|new\s*zealand|south\s*africa|"
+    r"saudi\s*arabia|riyadh|costa\s*rica)"
+)
+
 LOC_DROP = re.compile(
-    r"\b(usa\s*only|us\s*only|united\s*states\s*only|"
-    r"eu\s*only|europe\s*only|emea\s*only|uk\s*only|india\s*only|"
-    r"latam\s*only|apac\s*only)\b",
+    # Explicit "X only"
+    r"\b(?:usa|us|united\s*states|eu|europe|emea|uk|india|latam|apac)\s*only\b"
+    r"|"
+    # "Remote - X" / "Remote, X" / "Remote: X" / "Remote (X)" / "Remote X"
+    rf"\bremote\s*[\-:,(\s]\s*{_NON_CA}\b"
+    r"|"
+    # "Remote in X"
+    rf"\bremote\s+in\s+{_NON_CA}\b"
+    r"|"
+    # "X - Remote" / "X, Remote"
+    rf"\b{_NON_CA}\s*[\-:,(]\s*remote\b",
     re.IGNORECASE,
 )
 
@@ -231,12 +258,17 @@ def categorize(title: str):
 
 
 def location_ok(loc: str) -> bool:
-    """True if the location passes our keep/drop filters."""
+    """True if the location is acceptable for a Canada-based candidate."""
     if not loc:
         return True  # unknown — keep, let the human decide
+    # 1. Explicit Canada / NA signal — keep even if other text mentions US/EU
+    if LOC_KEEP.search(loc):
+        return True
+    # 2. Explicit non-Canada / "X only" signal — drop
     if LOC_DROP.search(loc):
         return False
-    return bool(LOC_KEEP.search(loc))
+    # 3. Generic remote / anywhere / worldwide — keep
+    return bool(LOC_GENERIC.search(loc))
 
 
 # ================================================================== state IO
